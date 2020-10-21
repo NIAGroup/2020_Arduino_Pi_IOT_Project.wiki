@@ -89,3 +89,17 @@ __All messages will be 8 bytes long__
    | 1 | 0 | 0 | 15s |          
 
   
+#### Sanity Check Command Bytes (Full)
+
+   | Hex | Binary | Test Type | Action | Details |
+   | :----: | :---------:| :--------------------: | :----------------------------------------: | :----------------------------------------: |
+   | 0x8X | 1000XXXX | BT Echo | Blue LED on Arduino should blink | the last 4 bits can be anything |   
+   | 0x9B | 10011100 | Adjust Servo | Servo adjusts to 180 degrees |   |
+   | 0x98 | 10011000 | Adjust Servo | Servo adjusts to 150 degrees |   |
+   | 0x94 | 10010100 | Adjust Servo | Servo adjusts to 120 degrees |   |
+   | 0x90 | 10010000 | Adjust Servo | Servo adjusts to 90 degrees |   |
+   | 0x92 | 10010010 | Adjust Servo | Servo adjusts to 60 degrees |   |
+   | 0x91 | 10010001 | Adjust Servo | Servo adjusts to 30 degrees |   |
+   | 0x93 | 10010011 | Adjust Servo | Servo adjusts to 0 degrees |   |
+   | 0x96 | 10000110 | Adjust Servo | Servo should loop from 0-180 degrees twice |   |
+   | 0xAX | 1000XXXX | Read Sensor | Yellow LED on Arduino should blink | the last 4 bits can be anything | 
