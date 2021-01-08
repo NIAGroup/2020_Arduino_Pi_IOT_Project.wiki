@@ -102,4 +102,4 @@ __All messages will be 8 bytes long__
    | 0x91 | 10010001 | Adjust Servo | Servo adjusts to 30 degrees |   |
    | 0x93 | 10010011 | Adjust Servo | Servo adjusts to 0 degrees |   |
    | 0x96 | 10000110 | Adjust Servo | Servo should loop from 0-180 degrees twice |   |
-   | 0xAX | 1000XXXX | Read Sensor | Yellow LED on Arduino should blink | the last 4 bits can be anything | 
+   | 0xAX | 1100XXXX | Read Sensor | Yellow LED on Arduino should blink | the last 4 bits can be anything | 
