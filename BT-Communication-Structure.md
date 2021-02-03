@@ -49,11 +49,11 @@ __All messages will be 8 bytes long__
 | sanity sensor | Command | Dummy | Dummy | Dummy | Dummy | Dummy | Reserve | Status |  
 | sanity servo/sensor | Command | Dummy | Dummy | Dummy | Dummy | Dummy | Reserve | Status |  
 | sanity PID | Command | Dummy | Dummy | Dummy | Dummy | Dummy | Reserve | Status |  
-| Run PID controller | Command | Start Angle/ Target Angle | Algorithm | K<sub>p</sub> | K<sub>i</sub> | K<sub>d</sub> | Reserve | Status |  
+| Run PID controller | Command | Constants Multiplier | Balance Set point | K<sub>p</sub> | K<sub>i</sub> | K<sub>d</sub> | Reserve | Status |  
 
 ### Command Byte - Sanity Check BT 
 * bit7 : test type flag [1 = sanity check, 0 = regular PID run] 
-* bit6 : always 0   
+
 #### Sanity
    * bit5 & bit 4 : test type   
 
@@ -91,15 +91,44 @@ __All messages will be 8 bytes long__
   
 #### Sanity Check Command Bytes (Full)
 
-   | Hex | Binary | Test Type | Action | Details |
-   | :----: | :---------:| :--------------------: | :----------------------------------------: | :----------------------------------------: |
-   | 0x8X | 1000XXXX | BT Echo | Blue LED on Arduino should blink | the last 4 bits can be anything |   
-   | 0x9B | 10011100 | Adjust Servo | Servo adjusts to 180 degrees |   |
-   | 0x98 | 10011000 | Adjust Servo | Servo adjusts to 150 degrees |   |
-   | 0x94 | 10010100 | Adjust Servo | Servo adjusts to 120 degrees |   |
-   | 0x90 | 10010000 | Adjust Servo | Servo adjusts to 90 degrees |   |
-   | 0x92 | 10010010 | Adjust Servo | Servo adjusts to 60 degrees |   |
-   | 0x91 | 10010001 | Adjust Servo | Servo adjusts to 30 degrees |   |
-   | 0x93 | 10010011 | Adjust Servo | Servo adjusts to 0 degrees |   |
-   | 0x96 | 10000110 | Adjust Servo | Servo should loop from 0-180 degrees twice |   |
-   | 0xAX | 1100XXXX | Read Sensor | Yellow LED on Arduino should blink | the last 4 bits can be anything | 
+   | Hex | Binary | Test Type | Action | LED | Details |
+   | :----: | :---------:| :--------------------: | :----------------------------------------: | :---------: | :----------------------------------------: |
+   | 0x8X | 1000XXXX | BT Echo | Blue LED on Arduino should blink | Blue | the last 4 bits can be anything |   
+   | 0x9B | 10011100 | Adjust Servo | Servo Tilts Left | Both |   |
+   | 0x96 | 10010110 | Adjust Servo | Servo Centers | Both |   |
+   | 0x93 | 10010011 | Adjust Servo | Servo Tilts Right | Both |   |
+   | 0x99 | 10001001 | Adjust Servo | Servo should loop left tilt->center->right tilt twice | Both |   |
+   | 0xAX | 1100XXXX | Read Sensor | Sensor reading is made | Yellow | the last 4 bits can be anything | 
+
+### PID Messages
+
+#### PID Command Bytes (Full)
+   > _The upper nibble is to trigger a PID command [bits 4-7]_   
+   > _The lower nibble is to set the start position of the balance beam [bits 0-3]_
+
+   | Hex | Binary | Start Position | Action | LED | Details |
+   | :----: | :---------:| :--------------------: | :----------------------------------------: | :---------: | :----------------------------------------: |
+   | 0x4A | 01001100 | full left | PID Controller Starts tilted left | Blue | K<sub>p</sub>, K<sub>i</sub>, & K<sub>d</sub> values required | 
+   | 0x46 | 01000110 | centered | PID Controller Starts centered | Blue | K<sub>p</sub>, K<sub>i</sub>, & K<sub>d</sub> values required | 
+   | 0x43 | 01000011 | full right | PID Controller Starts tilted right | Blue | K<sub>p</sub>, K<sub>i</sub>, & K<sub>d</sub> values required |     
+
+#### PID Multiplier Byte (Full)   
+   > _The upper nibble represents which constants to multiply by [bits 4-7]_   
+   > _The lower nibble represents where to move the decimal place [bits 0-3]_   
+
+   | HEX | Binary | Constants to Multiply | Decimal place position | Example Input _(pi)_ | Expected Output _(Arduino)_ |   
+   | :----: | :---------: | :--------------------: | :---------: | :------------------: | :------------------: |  
+   | 0x0E | 00001110 | Null/Default | Null/Default | [125,125,125] | [125,125,125] |   
+   | 0x1E | 00011110 | K<sub>d</sub> | Null/Default | [125,125,125] | [125,125,125] |   
+   | 0x2D | 00101101 | K<sub>i</sub> | 1 to the left | [125,125,125] | [125,12.5,125] |   
+   | 0x3B | 00111011 | K<sub>i</sub> & K<sub>d</sub> | 2 to the left | [125,125,85] | [125,1.25,0.85] |
+   | 0x4E | 01001110 | K<sub>p</sub> | Null/Default | [125,125,125] | [125,125,125] |
+   | 0x5E | 01011110 | K<sub>p</sub> & K<sub>d</sub> | Null/Default | [125,125,125] | [125,125,125] |   
+   | 0x6E | 01101110 | K<sub>p</sub> & K<sub>i</sub> | Null/Default | [125,125,125] | [125,125,125] |   
+   | 0x7E | 01111110 | K<sub>p</sub>, K<sub>i</sub>, & K<sub>d</sub> | Null/Default | [125,125,125] | [125,125,125] |   
+
+   ##### Things to Consider:   
+   * Multipliers should only be set on non-zero values.
+   * Default constant values should be zero. 
+   * Each constant will have a range of 0-255 _(including the multiplier)_.   
+      * Currently all tested values are floats less than 3.00.
